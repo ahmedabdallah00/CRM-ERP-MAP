@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_crm_lead_form_rfid" model="ir.ui.view">
+        <field name="name">crm.lead.form.rfid</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_rfid_map" type="object"
+                        class="oe_stat_button" icon="fa-map-marker"
+                        invisible="not rfid_customer_location_id">
+                    <span class="o_stat_text">Factory Map</span>
+                </button>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="RFID Delivery" invisible="not rfid_event_id and not rfid_customer_location_id">
+                    <group>
+                        <group>
+                            <field name="rfid_tag_uid"/>
+                            <field name="rfid_event_id"/>
+                            <field name="rfid_customer_location_id"/>
+                        </group>
+                        <group>
+                            <field name="rfid_delivery_distance_km"/>
+                            <field name="rfid_movement_edge_id"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_crm_lead_list_rfid" model="ir.ui.view">
+        <field name="name">crm.lead.list.rfid</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_tree_view_oppor"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="rfid_tag_uid" optional="hide"/>
+                <field name="rfid_customer_location_id" optional="show"/>
+                <field name="rfid_delivery_distance_km" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_rfid_crm_opportunities" model="ir.actions.act_window">
+        <field name="name">RFID Deliveries (CRM)</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('rfid_event_id', '!=', False)]</field>
+        <field name="context">{'default_type': 'opportunity'}</field>
+    </record>
+
+</odoo>

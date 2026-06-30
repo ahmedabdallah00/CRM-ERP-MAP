@@ -1,0 +1,32 @@
+# Python / Odoo
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Secrets & local env
+.env
+.env.*
+*.pem
+*.key
+
+# IDE / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Build / firmware
+MVP/.pio/
+wokwi/build/
+wokwi/sdkconfig
+wokwi/sdkconfig.old
+
+# Docker volumes (if created locally)
+local-odoo/pgdata/
+
+# Duplicate deploy artifact (source lives in industrial_rfid_tracking/)
+industrial_rfid_tracking.zip
+
+# Logs
+*.log

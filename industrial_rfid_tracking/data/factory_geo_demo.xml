@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Textile factory demo layout — additional stations -->
+        <record id="rfid_reader_wokwi_machine01" model="rfid.reader">
+            <field name="latitude">30.04540</field>
+            <field name="longitude">31.23570</field>
+            <field name="geo_address">Sewing Line 1, Textile Factory Demo, Cairo</field>
+            <field name="floor_level">1</field>
+            <field name="sequence_in_line">30</field>
+        </record>
+
+        <record id="rfid_reader_knitting_01" model="rfid.reader">
+            <field name="reader_id">KNIT-01</field>
+            <field name="station_name">Knitting Station 1</field>
+            <field name="station_type">knitting</field>
+            <field name="latitude">30.04500</field>
+            <field name="longitude">31.23450</field>
+            <field name="geo_address">Knitting Hall, Textile Factory Demo, Cairo</field>
+            <field name="sequence_in_line">10</field>
+            <field name="status">offline</field>
+        </record>
+
+        <record id="rfid_reader_cutting_01" model="rfid.reader">
+            <field name="reader_id">CUT-01</field>
+            <field name="station_name">Cutting Station 1</field>
+            <field name="station_type">cutting</field>
+            <field name="latitude">30.04520</field>
+            <field name="longitude">31.23510</field>
+            <field name="geo_address">Cutting Hall, Textile Factory Demo, Cairo</field>
+            <field name="sequence_in_line">20</field>
+            <field name="status">offline</field>
+        </record>
+
+        <record id="rfid_reader_warehouse_01" model="rfid.reader">
+            <field name="reader_id">WH-01</field>
+            <field name="station_name">Warehouse Gate</field>
+            <field name="station_type">warehouse</field>
+            <field name="latitude">30.04580</field>
+            <field name="longitude">31.23620</field>
+            <field name="geo_address">Warehouse, Textile Factory Demo, Cairo</field>
+            <field name="sequence_in_line">50</field>
+            <field name="status">offline</field>
+        </record>
+
+    </data>
+</odoo>

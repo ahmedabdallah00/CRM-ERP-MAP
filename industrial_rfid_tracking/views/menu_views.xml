@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_rfid_root"
+              name="RFID Tracking"
+              sequence="45"/>
+
+    <menuitem id="menu_rfid_operations"
+              name="Operations"
+              parent="menu_rfid_root"
+              sequence="10"/>
+
+    <menuitem id="menu_rfid_events"
+              name="Events"
+              parent="menu_rfid_operations"
+              action="action_rfid_event"
+              sequence="10"/>
+
+    <menuitem id="menu_rfid_tags"
+              name="Tags"
+              parent="menu_rfid_operations"
+              action="action_rfid_tag"
+              sequence="20"/>
+
+    <menuitem id="menu_rfid_movement_graph"
+              name="Movement Graph"
+              parent="menu_rfid_operations"
+              action="action_rfid_movement_edge"
+              sequence="30"/>
+
+    <menuitem id="menu_rfid_customer_locations"
+              name="Customer Locations"
+              parent="menu_rfid_operations"
+              action="action_rfid_customer_location"
+              sequence="40"/>
+
+    <menuitem id="menu_rfid_crm_opportunities"
+              name="CRM Deliveries"
+              parent="menu_rfid_operations"
+              action="action_rfid_crm_opportunities"
+              sequence="50"/>
+
+    <menuitem id="menu_rfid_kafka_outbox"
+              name="Kafka Outbox"
+              parent="menu_rfid_configuration"
+              action="action_rfid_kafka_outbox"
+              groups="group_rfid_manager"
+              sequence="20"/>
+
+    <menuitem id="menu_rfid_configuration"
+              name="Configuration"
+              parent="menu_rfid_root"
+              groups="group_rfid_manager"
+              sequence="90"/>
+
+    <menuitem id="menu_rfid_readers"
+              name="Readers"
+              parent="menu_rfid_configuration"
+              action="action_rfid_reader"
+              sequence="10"/>
+
+</odoo>

@@ -1,0 +1,13 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_rfid_reader_user,rfid.reader.user,model_rfid_reader,group_rfid_user,1,0,0,0
+access_rfid_reader_manager,rfid.reader.manager,model_rfid_reader,group_rfid_manager,1,1,1,1
+access_rfid_tag_user,rfid.tag.user,model_rfid_tag,group_rfid_user,1,0,0,0
+access_rfid_tag_manager,rfid.tag.manager,model_rfid_tag,group_rfid_manager,1,1,1,1
+access_rfid_event_user,rfid.event.user,model_rfid_event,group_rfid_user,1,0,1,0
+access_rfid_event_manager,rfid.event.manager,model_rfid_event,group_rfid_manager,1,1,1,1
+access_rfid_movement_edge_user,rfid.movement.edge.user,model_rfid_movement_edge,group_rfid_user,1,0,0,0
+access_rfid_movement_edge_manager,rfid.movement.edge.manager,model_rfid_movement_edge,group_rfid_manager,1,1,1,1
+access_rfid_kafka_outbox_user,rfid.kafka.outbox.user,model_rfid_kafka_outbox,group_rfid_user,1,0,0,0
+access_rfid_kafka_outbox_manager,rfid.kafka.outbox.manager,model_rfid_kafka_outbox,group_rfid_manager,1,1,1,1
+access_rfid_customer_location_user,rfid.customer.location.user,model_rfid_customer_location,group_rfid_user,1,0,0,0
+access_rfid_customer_location_manager,rfid.customer.location.manager,model_rfid_customer_location,group_rfid_manager,1,1,1,1

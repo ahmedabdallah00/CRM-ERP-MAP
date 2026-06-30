@@ -1,0 +1,100 @@
+Industrial RFID Tracking — Server Install Guide
+==============================================
+
+For: Odoo admin / manager
+Server: http://34.87.103.60:8069
+Database: textile_factory_demo
+
+WHAT THIS MODULE DOES
+---------------------
+- Adds RFID Tag, Reader, and Event models to Odoo
+- Exposes REST API for ESP32 / Wokwi edge devices:
+    POST   /api/rfid/scan
+    GET    /api/rfid/health
+    GET    /api/rfid/tag/<uid>
+    GET    /api/rfid/events
+- Default API key: wokwi-dev-key-change-me
+  (change in Inventory → Configuration → Settings → Industrial RFID API)
+
+REQUIREMENTS
+------------
+- Odoo 18 with modules: base, stock, mrp, mail
+- Write access to Odoo addons directory
+- Ability to restart Odoo (systemd or Docker)
+
+
+INSTALL STEPS
+-------------
+
+1. COPY MODULE TO ADDONS PATH
+
+   Unzip this archive on the Odoo server, then copy the folder:
+
+     industrial_rfid_tracking/
+
+   into your Odoo addons directory. Common paths:
+
+     /opt/odoo/addons/
+     /mnt/extra-addons/
+     /home/<user>/odoo/addons/
+
+   For Docker, copy to the host folder that is mounted as extra-addons
+   inside the container. Find it with:
+
+     sudo docker ps
+     sudo docker inspect <odoo_container_name> | grep -A10 Mounts
+
+   Example (Docker):
+     sudo cp -r industrial_rfid_tracking /path/to/addons/
+     sudo chown -R 101:101 /path/to/addons/industrial_rfid_tracking
+
+2. RESTART ODOO
+
+   systemd:
+     sudo systemctl restart odoo
+
+   Docker:
+     sudo docker restart <odoo_container_name>
+
+3. INSTALL IN ODOO UI
+
+   - Open http://34.87.103.60:8069
+   - Select database: textile_factory_demo
+   - Go to Apps
+   - Click "Update Apps List" (enable Developer Mode if needed:
+     add ?debug=1 to the URL)
+   - Search: Industrial RFID Tracking
+   - Click Install
+
+4. VERIFY API
+
+   curl http://34.87.103.60:8069/api/rfid/health
+
+   Expected response:
+     {"success": true, "module": "industrial_rfid_tracking", "status": "ok"}
+
+   Test a scan:
+     curl -X POST http://34.87.103.60:8069/api/rfid/scan \
+       -H "Content-Type: application/json" \
+       -H "X-API-Key: wokwi-dev-key-change-me" \
+       -d '{"machine_id":"MACHINE01","operator_id":"OP-001","event":"login","source":"wokwi"}'
+
+   Expected: {"success": true, "event_id": 1, ...}
+
+5. NOTIFY DEVELOPER
+
+   Once /api/rfid/health returns JSON (not 404), the Wokwi ESP32
+   simulation can connect. Events will appear in:
+
+     RFID Tracking → Operations → Events
+
+
+TROUBLESHOOTING
+---------------
+- 404 on /api/rfid/health → module not installed or Odoo not restarted
+- Module not in Apps list → wrong addons path or missing dependencies
+- Permission errors → fix ownership: chown odoo:odoo or container UID 101
+
+CONTACT
+-------
+Developer: Ahmed (UNIDO Digital Twin / RFID integration task)

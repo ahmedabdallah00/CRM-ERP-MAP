@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_rfid_movement_edge_list" model="ir.ui.view">
+        <field name="name">rfid.movement.edge.list</field>
+        <field name="model">rfid.movement.edge</field>
+        <field name="arch" type="xml">
+            <list create="0">
+                <field name="timestamp"/>
+                <field name="tag_uid"/>
+                <field name="from_reader_id"/>
+                <field name="to_reader_id"/>
+                <field name="to_customer_location_id"/>
+                <field name="partner_id"/>
+                <field name="crm_lead_id" optional="hide"/>
+                <field name="distance_km" string="Road km"/>
+                <field name="event_type"/>
+                <field name="distance_straight_m" string="Straight m" optional="hide"/>
+                <field name="from_latitude" optional="hide"/>
+                <field name="from_longitude" optional="hide"/>
+                <field name="to_latitude" optional="hide"/>
+                <field name="to_longitude" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_rfid_movement_edge" model="ir.actions.act_window">
+        <field name="name">Movement Graph</field>
+        <field name="res_model">rfid.movement.edge</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="view_rfid_kafka_outbox_list" model="ir.ui.view">
+        <field name="name">rfid.kafka.outbox.list</field>
+        <field name="model">rfid.kafka.outbox</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0">
+                <field name="create_date"/>
+                <field name="name"/>
+                <field name="topic"/>
+                <field name="message_key"/>
+                <field name="state" widget="badge"/>
+                <field name="event_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_rfid_kafka_outbox" model="ir.actions.act_window">
+        <field name="name">Kafka Outbox</field>
+        <field name="res_model">rfid.kafka.outbox</field>
+        <field name="view_mode">list</field>
+        <field name="domain">[]</field>
+    </record>
+
+</odoo>

@@ -1,0 +1,26 @@
+EMAIL TO MANAGER (copy/paste)
+==============================
+
+Subject: Please install RFID Odoo module on 34.87.103.60
+
+Hi,
+
+I'm integrating our Wokwi ESP32 RFID simulation with Odoo. The edge
+device is working and sends HTTP POST requests to the server, but the
+server returns 404 because the RFID API module is not installed yet.
+
+Attached: industrial_rfid_tracking.zip
+
+Please:
+1. Unzip and copy industrial_rfid_tracking/ to the Odoo addons folder
+2. Restart Odoo (Docker or service)
+3. Install "Industrial RFID Tracking" from Apps → Update Apps List
+4. Confirm this works:
+   curl http://34.87.103.60:8069/api/rfid/health
+
+Full instructions are inside the zip (INSTALL.txt).
+
+Once installed I can demo: RFID scan in Wokwi → event in Odoo UI.
+
+Thanks,
+Ahmed

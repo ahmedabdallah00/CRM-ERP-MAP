@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_config_settings_view_form_rfid" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.rfid</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="stock.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='stock']" position="inside">
+                <block title="Industrial RFID API" name="rfid_api_settings">
+                    <setting string="RFID API Key"
+                             help="Secret key for ESP32/Wokwi devices (X-API-Key header).">
+                        <field name="rfid_api_key" password="True"/>
+                    </setting>
+                </block>
+                <block title="Kafka / Graph Stream" name="rfid_kafka_settings">
+                    <setting string="Enable Kafka" help="Publish geo events to Kafka for graph DB consumers.">
+                        <field name="rfid_kafka_enabled"/>
+                        <div class="content-group mt16" invisible="not rfid_kafka_enabled">
+                            <field name="rfid_kafka_bootstrap_servers"/>
+                            <field name="rfid_kafka_topic_geo"/>
+                            <field name="rfid_kafka_topic_graph"/>
+                        </div>
+                    </setting>
+                </block>
+                <block title="CRM Integration" name="rfid_crm_settings">
+                    <setting string="CRM on Delivery"
+                             help="Create a CRM opportunity when a batch is delivered to a customer site.">
+                        <field name="rfid_crm_auto_lead"/>
+                    </setting>
+                </block>
+                <block title="Manufacturing (MRP)" name="rfid_mrp_settings">
+                    <setting string="RFID → Manufacturing Orders"
+                             help="Auto-create and update MOs from Wokwi production events at sewing stations.">
+                        <field name="rfid_mrp_enabled"/>
+                        <div class="content-group mt16" invisible="not rfid_mrp_enabled">
+                            <field name="rfid_mrp_default_qty"/>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

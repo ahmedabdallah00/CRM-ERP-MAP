@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>RFID Factory + Customer Map</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <style>
+    html, body, #map { height: 100%; margin: 0; padding: 0; }
+    #banner {
+      position: absolute; top: 8px; left: 8px; z-index: 1000;
+      background: #fff; padding: 8px 10px; border-radius: 4px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.2); font: 13px/1.4 sans-serif; max-width: 340px;
+    }
+    .legend {
+      position: absolute; bottom: 24px; right: 8px; z-index: 1000;
+      background: #fff; padding: 8px 10px; border-radius: 4px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.2); font: 12px/1.6 sans-serif;
+    }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+  </style>
+</head>
+<body>
+<div id="banner">Loading road routes from Odoo server…</div>
+<div class="legend">
+  <div><span class="dot" style="background:#2563eb"></span> Factory station</div>
+  <div><span class="dot" style="background:#9333ea"></span> Customer (mall/shop)</div>
+  <div><span class="dot" style="background:#16a34a"></span> RFID tag</div>
+  <div style="margin-top:4px;color:#9333ea">━ delivery route (roads)</div>
+  <div style="color:#64748b">┄ reference route to customer</div>
+</div>
+<div id="map"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const ODOO_URL = 'http://localhost:8070';
+  const API_KEY = 'wokwi-dev-key-change-me';
+  const FACTORY_CENTER = [30.990318682749763, 31.162319671162937];
+
+  const stationIcon = L.divIcon({
+    className: '',
+    html: '<div style="width:14px;height:14px;border-radius:50%;background:#2563eb;border:2px solid #fff;box-shadow:0 0 4px rgba(0,0,0,.4)"></div>',
+    iconSize: [14, 14], iconAnchor: [7, 7],
+  });
+  const customerIcon = L.divIcon({
+    className: '',
+    html: '<div style="width:16px;height:16px;border-radius:50%;background:#9333ea;border:2px solid #fff;box-shadow:0 0 4px rgba(0,0,0,.4)"></div>',
+    iconSize: [16, 16], iconAnchor: [8, 8],
+  });
+  const tagIcon = L.divIcon({
+    className: '',
+    html: '<div style="width:12px;height:12px;border-radius:50%;background:#16a34a;border:2px solid #fff;box-shadow:0 0 4px rgba(0,0,0,.4)"></div>',
+    iconSize: [12, 12], iconAnchor: [6, 6],
+  });
+
+  async function fetchRouteFromOdoo(lat1, lng1, lat2, lng2) {
+    const q = new URLSearchParams({
+      from_lat: lat1, from_lng: lng1, to_lat: lat2, to_lng: lng2, api_key: API_KEY,
+    });
+    const res = await fetch(`${ODOO_URL}/api/rfid/route?${q}`);
+    const data = await res.json();
+    if (!data.success) return null;
+    return {
+      latlngs: data.geometry.map(c => [c[1], c[0]]),
+      distance_km: data.distance_km,
+      duration_min: data.duration_min,
+    };
+  }
+
+  function linePopup(p) {
+    const km = p.distance_km != null ? p.distance_km : '?';
+    const mins = p.duration_min != null ? p.duration_min : '?';
+    return `<b>${p.from || '?'}</b> → <b>${p.to || '?'}</b><br>`
+      + (p.tag_uid ? `Tag: ${p.tag_uid}<br>` : '')
+      + `<b>Road: ${km} km</b> · ~${mins} min drive`
+      + (p.customer ? `<br>Customer: ${p.customer}` : '');
+  }
+
+  async function drawLine(map, coords, props, bounds) {
+    const [[lng1, lat1], [lng2, lat2]] = [coords[0], coords[coords.length - 1]];
+    let latlngs, routed = coords.length > 2;
+
+    if (routed) {
+      latlngs = coords.map(c => [c[1], c[0]]);
+    } else {
+      const route = await fetchRouteFromOdoo(lat1, lng1, lat2, lng2);
+      if (route) {
+        latlngs = route.latlngs;
+        props = {...props, distance_km: route.distance_km, duration_min: route.duration_min};
+        routed = true;
+      } else {
+        latlngs = [[lat1, lng1], [lat2, lng2]];
+      }
+    }
+
+    const kind = props.kind || 'movement';
+    const color = kind === 'customer_route' ? '#64748b' : (kind === 'delivery' ? '#9333ea' : '#ea580c');
+    const weight = kind === 'customer_route' ? 3 : 5;
+    const dash = kind === 'customer_route' ? '6 8' : null;
+
+    L.polyline(latlngs, {
+      color, weight, opacity: routed ? 0.9 : 0.5,
+      dashArray: dash,
+    }).addTo(map).bindPopup(linePopup(props));
+
+    latlngs.forEach(ll => bounds.push(ll));
+  }
+
+  async function loadMap() {
+    const map = L.map('map').setView(FACTORY_CENTER, 14);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap', maxZoom: 19,
+    }).addTo(map);
+
+    const res = await fetch(`${ODOO_URL}/api/rfid/map`, {headers: {'X-API-Key': API_KEY}});
+    const data = await res.json();
+    const bounds = [];
+    const lineJobs = [];
+
+    for (const f of data.geojson.features) {
+      const p = f.properties || {};
+      if (f.geometry.type === 'Point') {
+        const [lng, lat] = f.geometry.coordinates;
+        let icon = stationIcon;
+        if (p.kind === 'customer') icon = customerIcon;
+        if (p.kind === 'tag') icon = tagIcon;
+        const popup = p.kind === 'customer'
+          ? `<b>${p.name}</b> (${p.location_type})<br><b>CRM:</b> ${p.partner_name || '—'}<br>`
+            + `${p.phone || ''}${p.email ? '<br>' + p.email : ''}<br>`
+            + `<b>Road from factory:</b> ${(p.distance_from_factory_km || 0).toFixed(2)} km`
+          : `<b>${p.name || p.tag_uid || 'Station'}</b>`;
+        L.marker([lat, lng], {icon}).addTo(map).bindPopup(popup);
+        bounds.push([lat, lng]);
+      } else if (f.geometry.type === 'LineString') {
+        lineJobs.push(drawLine(map, f.geometry.coordinates, p, bounds));
+      }
+    }
+
+    await Promise.all(lineJobs);
+    document.getElementById('banner').textContent =
+      'Routes follow real streets — computed on Odoo server (OSRM)';
+    if (bounds.length) map.fitBounds(bounds, {padding: [40, 40]});
+  }
+
+  loadMap().catch(err => {
+    document.getElementById('banner').textContent = 'Map error: ' + err.message;
+  });
+</script>
+</body>
+</html>

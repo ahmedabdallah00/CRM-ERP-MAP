@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Dev default key — change in Settings > RFID API Key before production -->
+        <record id="rfid_default_api_key" model="ir.config_parameter">
+            <field name="key">industrial_rfid_tracking.api_key</field>
+            <field name="value">wokwi-dev-key-change-me</field>
+        </record>
+
+        <record id="rfid_kafka_bootstrap" model="ir.config_parameter">
+            <field name="key">industrial_rfid_tracking.kafka_bootstrap_servers</field>
+            <field name="value">unido-kafka:29092</field>
+        </record>
+
+        <record id="rfid_kafka_topic_geo" model="ir.config_parameter">
+            <field name="key">industrial_rfid_tracking.kafka_topic_geo</field>
+            <field name="value">rfid.geo.events</field>
+        </record>
+
+        <record id="rfid_kafka_topic_graph" model="ir.config_parameter">
+            <field name="key">industrial_rfid_tracking.kafka_topic_graph</field>
+            <field name="value">rfid.graph.edges</field>
+        </record>
+
+        <record id="rfid_crm_auto_lead" model="ir.config_parameter">
+            <field name="key">industrial_rfid_tracking.crm_auto_lead</field>
+            <field name="value">True</field>
+        </record>
+
+        <record id="rfid_mrp_enabled" model="ir.config_parameter">
+            <field name="key">industrial_rfid_tracking.mrp_enabled</field>
+            <field name="value">True</field>
+        </record>
+
+        <record id="rfid_mrp_default_qty" model="ir.config_parameter">
+            <field name="key">industrial_rfid_tracking.mrp_default_qty</field>
+            <field name="value">10</field>
+        </record>
+
+    </data>
+</odoo>

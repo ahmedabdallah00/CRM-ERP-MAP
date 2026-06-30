@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_rfid_tag_list" model="ir.ui.view">
+        <field name="name">rfid.tag.list</field>
+        <field name="model">rfid.tag</field>
+        <field name="arch" type="xml">
+            <list decoration-info="status == 'wip'"
+                  decoration-success="status == 'completed'"
+                  decoration-danger="status in ('lost', 'scrapped')">
+                <field name="tag_uid"/>
+                <field name="product_id"/>
+                <field name="lot_id"/>
+                <field name="batch_number"/>
+                <field name="location_id"/>
+                <field name="status" widget="badge"/>
+                <field name="last_seen"/>
+                <field name="last_reader_id"/>
+                <field name="last_operator"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_rfid_tag_form" model="ir.ui.view">
+        <field name="name">rfid.tag.form</field>
+        <field name="model">rfid.tag</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="status" widget="statusbar"
+                           statusbar_visible="registered,wip,at_station,in_transit,completed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_events" type="object"
+                                class="oe_stat_button" icon="fa-history">
+                            <field name="event_count" widget="statinfo" string="Events"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="tag_uid"/>
+                            <field name="product_id"/>
+                            <field name="lot_id"/>
+                            <field name="batch_number"/>
+                        </group>
+                        <group>
+                            <field name="location_id"/>
+                            <field name="partner_id"/>
+                            <field name="last_seen"/>
+                            <field name="last_reader_id"/>
+                            <field name="last_operator"/>
+                            <field name="production_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Events">
+                            <field name="event_ids" readonly="1">
+                                <list>
+                                    <field name="timestamp"/>
+                                    <field name="event_type"/>
+                                    <field name="reader_id"/>
+                                    <field name="location_id"/>
+                                    <field name="operator"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_rfid_tag_search" model="ir.ui.view">
+        <field name="name">rfid.tag.search</field>
+        <field name="model">rfid.tag</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="tag_uid"/>
+                <field name="product_id"/>
+                <field name="batch_number"/>
+                <field name="location_id"/>
+                <filter string="WIP" name="wip" domain="[('status', '=', 'wip')]"/>
+                <filter string="At Station" name="at_station" domain="[('status', '=', 'at_station')]"/>
+                <filter string="In Transit" name="in_transit" domain="[('status', '=', 'in_transit')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Status" name="group_status" context="{'group_by': 'status'}"/>
+                    <filter string="Location" name="group_location" context="{'group_by': 'location_id'}"/>
+                    <filter string="Product" name="group_product" context="{'group_by': 'product_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_rfid_tag" model="ir.actions.act_window">
+        <field name="name">RFID Tags</field>
+        <field name="res_model">rfid.tag</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_rfid_tag_search"/>
+    </record>
+
+</odoo>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data noupdate="0">
+    <function model="rfid.customer.location" name="seed_customer_demo_data"/>
+    <function model="rfid.movement.edge" name="recalculate_road_distances"/>
+    <function model="rfid.customer.location" name="sync_crm_lead_owners"/>
+  </data>
+</odoo>
